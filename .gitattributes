@@ -1,0 +1,9 @@
+# Store and check out text files with LF line endings on every platform,
+# so builds on Windows, CI and Cloudflare see identical files.
+* text=auto eol=lf
+
+*.ico binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.woff2 binary

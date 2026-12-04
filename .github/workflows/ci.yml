@@ -37,11 +37,12 @@ jobs:
       - name: Verify registry signatures of installed packages
         run: npm audit signatures
 
-      - name: Check for known vulnerabilities
-        run: npm audit --audit-level=high
-
       - name: Type check
         run: npm run check
 
       - name: Build
         run: npm run build
+
+      # Runs last so a new advisory does not hide type check and build results.
+      - name: Check for known vulnerabilities
+        run: npm audit --audit-level=high

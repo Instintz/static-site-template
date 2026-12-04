@@ -9,6 +9,18 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 - **Impact:** Low. The advisory is a denial of service against the local development server. `wrangler` is a development tool and nothing from it ships in the built site (`npm audit --omit=dev` is clean).
 - **What we changed:** Nothing yet. The cooldown stays in force; `wrangler` gets updated once 4.171.0 is 7 days old (2026-12-10). Until then the audit step in CI fails. Open question for the template: should CI block on development-only advisories?
 
+## 2026-12-04: First push failed although SSH login worked
+
+- **What happened:** `ssh -T git@github.com` succeeded, but `git push` failed with `Permission denied (publickey)`.
+- **Why:** Git for Windows ships its own SSH client, which cannot talk to the Windows ssh-agent service where the passphrase-protected key is loaded. The terminal test used the Windows client; git used the bundled one.
+- **What we changed:** Set `core.sshCommand` to `C:/Windows/System32/OpenSSH/ssh.exe` for this repository. Setting it globally avoids the problem in every repository.
+
+## 2026-12-04: A failing audit hid the other CI results
+
+- **What happened:** In the first CI run the audit step failed (see the cooldown entry below), and the type check and build steps were skipped, so we could not tell whether the project builds on Linux.
+- **Why:** Steps run in order and stop at the first failure.
+- **What we changed:** Moved the audit step to the end of the workflow.
+
 ## 2026-12-04: Non-interactive shells used the wrong Node version
 
 - **What happened:** fnm was installed with Node 26 as default, but shells that do not load the PowerShell profile still ran the system Node (22.17.1), which is older than Astro's minimum (22.23.4).
