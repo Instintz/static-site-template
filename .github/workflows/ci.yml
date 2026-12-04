@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Least privilege: the workflow can only read the repository.
+# It uses no secrets, so it is safe to run on pull requests from forks.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to full commit hashes; Dependabot keeps them current.
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install dependencies exactly as locked
+        run: npm ci
+
+      - name: Verify registry signatures of installed packages
+        run: npm audit signatures
+
+      - name: Check for known vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: Type check
+        run: npm run check
+
+      - name: Build
+        run: npm run build

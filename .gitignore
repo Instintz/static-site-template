@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output and tool caches
+dist/
+.astro/
+.wrangler/
+
+# Secrets and local environment: never commit these
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Claude Code local (per-user) settings
+.claude/settings.local.json

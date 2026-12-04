@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+
+  // Must match the Worker name in the Cloudflare dashboard.
+  // It is also the first part of the public URL: <name>.<account-subdomain>.workers.dev
+  "name": "static-site-template",
+  "compatibility_date": "2026-11-20",
+
+  // Assets only: there is no "main" entry, so no Worker code runs.
+  // Every request is a free static-asset request.
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+
+  "workers_dev": true,
+  "preview_urls": true
+}
