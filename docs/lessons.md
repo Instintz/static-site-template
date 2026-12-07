@@ -9,6 +9,13 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 - **Impact:** Low. The advisory is a denial of service against the local development server. `wrangler` is a development tool and nothing from it ships in the built site (`npm audit --omit=dev` is clean).
 - **What we changed:** Nothing yet. The cooldown stays in force; `wrangler` gets updated once 4.171.0 is 7 days old (2026-12-10). Until then the audit step in CI fails. Open question for the template: should CI block on development-only advisories?
 
+## 2026-12-07: The first Cloudflare preview build failed
+
+- **What happened:** The first pull request built fine on Cloudflare, but the preview step (`npx wrangler preview`) failed with "Your Wrangler configuration is missing a `previews` block".
+- **Why:** `wrangler preview` only runs when `wrangler.jsonc` contains a `previews` block, even an empty one. `preview_urls: true` alone is not enough. We could not test this locally, because the command needs a Cloudflare login.
+- **Also learned:** The Cloudflare check on GitHub shows only pass or fail and a link. The build log is visible only in the Cloudflare dashboard.
+- **What we changed:** Added `"previews": {}` to `wrangler.jsonc`.
+
 ## 2026-12-04: Cloudflare builds with a different npm than we use locally
 
 - **What happened:** While preparing the Cloudflare setup we found that Workers Builds uses npm 10.9.2 by default, while the project was created with npm 12.2.3. npm 10 does not know the `min-release-age` setting in `.npmrc`.
