@@ -34,6 +34,12 @@ Direct pushes to `main` are blocked.
 - **Dependencies.** Exact versions are pinned, install scripts are disabled, and versions younger than 7 days are not installed (`.npmrc`). Dependabot proposes updates weekly.
 - **CI.** The workflow has read-only permissions, uses no secrets, and pins actions to commit hashes.
 
+### Scan results
+
+| Scanner | Date | Result |
+|---|---|---|
+| [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=static-site-template.payencuestas1720.workers.dev) | 2026-12-07 | A+ (score 145, 12 of 12 tests passed) |
+
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Project layout

@@ -14,7 +14,7 @@ Static website: Astro (static output) -> GitHub (public repo) -> Cloudflare Work
 
 ## Accepted risks
 
-- Plain `http://` is served without a redirect on the `workers.dev` address. Accepted by the user on 2026-12-07; to be closed with a custom domain ("Always Use HTTPS" + HSTS preload). Do not add a redirect Worker for it.
+- Plain `http://` is served without a redirect on the `workers.dev` address. Browsers are not affected: the `.dev` top-level domain is HSTS-preloaded, so they always use HTTPS. Only non-browser clients can use HTTP. Accepted by the user on 2026-12-07; to be closed with a custom domain ("Always Use HTTPS" + HSTS preload, which a non-`.dev` domain will need). Do not add a redirect Worker for it.
 
 ## Commands
 

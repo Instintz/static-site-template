@@ -13,7 +13,8 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 
 - **What happened:** `http://static-site-template.payencuestas1720.workers.dev/` answers with status 200 and the full page. We expected a redirect to `https://`.
 - **Why:** Redirecting HTTP to HTTPS ("Always Use HTTPS") is a setting of a domain managed in Cloudflare. A `workers.dev` address is not our domain, and an assets-only Worker has no code that could redirect.
-- **Impact:** A first visit typed as `http://` travels unencrypted and could be altered on an untrusted network. After one HTTPS visit the browser remembers to use HTTPS for a year (the `Strict-Transport-Security` header). The page holds no logins or forms, so the practical risk today is low.
+- **Impact (corrected 2026-12-07):** Smaller than we first wrote. The whole `.dev` top-level domain is on the HSTS preload list built into browsers (confirmed at hstspreload.org and by the Mozilla Observatory scan), so browsers always use HTTPS for our address, even on the first visit. Only non-browser clients such as `curl` or scripts can still fetch the page over plain HTTP.
+- **Lesson:** We judged the risk from a `curl` test alone. Check how browsers actually behave (preload list, scanner results) before rating a transport finding.
 - **Decision (2026-12-07):** Accepted for the baseline. It will be closed when the site moves to a custom domain, by turning on "Always Use HTTPS" and HSTS preload there. We chose not to add a redirect Worker, to keep the "no Worker code" rule.
 
 ## 2026-12-07: Preview addresses answer unknown pages differently
