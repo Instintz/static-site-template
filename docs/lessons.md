@@ -9,6 +9,12 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 - **Impact:** Low. The advisory is a denial of service against the local development server. `wrangler` is a development tool and nothing from it ships in the built site (`npm audit --omit=dev` is clean).
 - **What we changed:** Nothing yet. The cooldown stays in force; `wrangler` gets updated once 4.171.0 is 7 days old (2026-12-10). Until then the audit step in CI fails. Open question for the template: should CI block on development-only advisories?
 
+## 2026-12-07: Dependabot proposed an update that cannot install
+
+- **What happened:** Minutes after the first push, Dependabot opened a pull request to move TypeScript from 6.0.3 to 7.0.2. Its CI run failed at `npm ci`.
+- **Why:** `@astrojs/check` declares that it works only with TypeScript 5 or 6. Dependabot proposes each package on its own and does not check what other packages require.
+- **What we changed:** Closed the pull request and added an `ignore` rule for TypeScript major versions in `.github/dependabot.yml`, with a note to remove it once `@astrojs/check` supports the next major. CI did its job: the broken update could not be merged.
+
 ## 2026-12-07: Plain HTTP is served, not redirected to HTTPS
 
 - **What happened:** `http://static-site-template.payencuestas1720.workers.dev/` answers with status 200 and the full page. We expected a redirect to `https://`.
