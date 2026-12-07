@@ -9,6 +9,20 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 - **Impact:** Low. The advisory is a denial of service against the local development server. `wrangler` is a development tool and nothing from it ships in the built site (`npm audit --omit=dev` is clean).
 - **What we changed:** Nothing yet. The cooldown stays in force; `wrangler` gets updated once 4.171.0 is 7 days old (2026-12-10). Until then the audit step in CI fails. Open question for the template: should CI block on development-only advisories?
 
+## 2026-12-07: Plain HTTP is served, not redirected to HTTPS
+
+- **What happened:** `http://static-site-template.payencuestas1720.workers.dev/` answers with status 200 and the full page. We expected a redirect to `https://`.
+- **Why:** Redirecting HTTP to HTTPS ("Always Use HTTPS") is a setting of a domain managed in Cloudflare. A `workers.dev` address is not our domain, and an assets-only Worker has no code that could redirect.
+- **Impact:** A first visit typed as `http://` travels unencrypted and could be altered on an untrusted network. After one HTTPS visit the browser remembers to use HTTPS for a year (the `Strict-Transport-Security` header). The page holds no logins or forms, so the practical risk today is low.
+- **What we changed:** Nothing yet. Open decision: accept it for the baseline and fix it with a custom domain, or add a small redirect Worker (which breaks the "no Worker code" rule).
+
+## 2026-12-07: Preview addresses answer unknown pages differently
+
+- **What happened:** On the preview addresses an unknown path returns status 404 with a bare "Not found" and none of our security headers. Production returns our own 404 page.
+- **Why:** Not confirmed. `wrangler preview` is an open beta, and it appears not to apply `not_found_handling` from `wrangler.jsonc`.
+- **Impact:** Previews only. Check again after the Wrangler update.
+- **Also learned:** Cloudflare adds `X-Robots-Tag: noindex` to preview addresses by itself, so we do not need our own rule for that. Cloudflare did not comment the preview address on the pull request; it had to be read from the build log.
+
 ## 2026-12-07: The first Cloudflare preview build failed
 
 - **What happened:** The first pull request built fine on Cloudflare, but the preview step (`npx wrangler preview`) failed with "Your Wrangler configuration is missing a `previews` block".
