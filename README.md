@@ -39,6 +39,7 @@ Direct pushes to `main` are blocked.
 | Scanner | Date | Result |
 |---|---|---|
 | [Mozilla Observatory](https://developer.mozilla.org/en-US/observatory/analyze?host=static-site-template.payencuestas1720.workers.dev) | 2026-12-07 | A+ (score 145, 12 of 12 tests passed) |
+| [securityheaders.com](https://securityheaders.com/?q=https%3A%2F%2Fstatic-site-template.payencuestas1720.workers.dev%2F&followRedirects=on&hide=on) | 2026-12-07 | A+ |
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
