@@ -10,6 +10,13 @@ updates:
     # (matches min-release-age in .npmrc). Security updates are not delayed.
     cooldown:
       default-days: 7
+    ignore:
+      # @astrojs/check accepts only TypeScript 5 and 6 (its peer dependency),
+      # so a new TypeScript major breaks `npm ci`. Remove this rule once
+      # @astrojs/check supports the next major.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       minor-and-patch:
         update-types:

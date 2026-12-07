@@ -12,6 +12,10 @@ Static website: Astro (static output) -> GitHub (public repo) -> Cloudflare Work
 - Keep `.npmrc` protections (`ignore-scripts`, `min-release-age`, `save-exact`). Do not override the release-age cooldown without asking the user.
 - GitHub Actions: keep `permissions: contents: read`, pin actions to full commit hashes, never use `pull_request_target`.
 
+## Accepted risks
+
+- Plain `http://` is served without a redirect on the `workers.dev` address. Browsers are not affected: the `.dev` top-level domain is HSTS-preloaded, so they always use HTTPS. Only non-browser clients can use HTTP. Accepted by the user on 2026-12-07; to be closed with a custom domain ("Always Use HTTPS" + HSTS preload, which a non-`.dev` domain will need). Do not add a redirect Worker for it.
+
 ## Commands
 
 - `npm run dev`, `npm run check`, `npm run build`, `npm run preview` (wrangler dev on port 8787, needs a build first).

@@ -14,6 +14,11 @@ const navItems = [
   { href: '/about/', label: 'About' },
 ];
 
+// Short hash of the commit this page was built from. Cloudflare Workers Builds
+// provides it at build time; local builds show "local". It lets us tell which
+// version is live, for example after a rollback.
+const version = (process.env.WORKERS_CI_COMMIT_SHA ?? 'local').slice(0, 7);
+
 // Normalise so "/about" and "/about/" both mark the About link as current.
 const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
 ---
@@ -24,6 +29,7 @@ const currentPath = Astro.url.pathname.replace(/\/?$/, '/');
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="version" content={version} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <title>{title} | {siteName}</title>

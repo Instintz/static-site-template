@@ -6,8 +6,8 @@ export default defineConfig({
   // Fully pre-rendered site: no server code runs in production.
   output: 'static',
 
-  // Set to the production URL once it is known (Phase 4), e.g.
-  // site: 'https://static-site-template.<account-subdomain>.workers.dev',
+  // Production URL. Used for absolute links such as canonical URLs.
+  site: 'https://static-site-template.payencuestas1720.workers.dev',
 
   security: {
     // Astro adds a Content-Security-Policy <meta> tag to every page, with a

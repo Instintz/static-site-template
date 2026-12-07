@@ -9,6 +9,40 @@ One entry per mistake or surprise: what happened, why, and what we changed.
 - **Impact:** Low. The advisory is a denial of service against the local development server. `wrangler` is a development tool and nothing from it ships in the built site (`npm audit --omit=dev` is clean).
 - **What we changed:** Nothing yet. The cooldown stays in force; `wrangler` gets updated once 4.171.0 is 7 days old (2026-12-10). Until then the audit step in CI fails. Open question for the template: should CI block on development-only advisories?
 
+## 2026-12-07: Dependabot proposed an update that cannot install
+
+- **What happened:** Minutes after the first push, Dependabot opened a pull request to move TypeScript from 6.0.3 to 7.0.2. Its CI run failed at `npm ci`.
+- **Why:** `@astrojs/check` declares that it works only with TypeScript 5 or 6. Dependabot proposes each package on its own and does not check what other packages require.
+- **What we changed:** Closed the pull request and added an `ignore` rule for TypeScript major versions in `.github/dependabot.yml`, with a note to remove it once `@astrojs/check` supports the next major. CI did its job: the broken update could not be merged.
+
+## 2026-12-07: Plain HTTP is served, not redirected to HTTPS
+
+- **What happened:** `http://static-site-template.payencuestas1720.workers.dev/` answers with status 200 and the full page. We expected a redirect to `https://`.
+- **Why:** Redirecting HTTP to HTTPS ("Always Use HTTPS") is a setting of a domain managed in Cloudflare. A `workers.dev` address is not our domain, and an assets-only Worker has no code that could redirect.
+- **Impact (corrected 2026-12-07):** Smaller than we first wrote. The whole `.dev` top-level domain is on the HSTS preload list built into browsers (confirmed at hstspreload.org and by the Mozilla Observatory scan), so browsers always use HTTPS for our address, even on the first visit. Only non-browser clients such as `curl` or scripts can still fetch the page over plain HTTP.
+- **Lesson:** We judged the risk from a `curl` test alone. Check how browsers actually behave (preload list, scanner results) before rating a transport finding.
+- **Decision (2026-12-07):** Accepted for the baseline. It will be closed when the site moves to a custom domain, by turning on "Always Use HTTPS" and HSTS preload there. We chose not to add a redirect Worker, to keep the "no Worker code" rule.
+
+## 2026-12-07: Preview addresses answer unknown pages differently
+
+- **What happened:** On the preview addresses an unknown path returns status 404 with a bare "Not found" and none of our security headers. Production returns our own 404 page.
+- **Why:** Not confirmed. `wrangler preview` is an open beta, and it appears not to apply `not_found_handling` from `wrangler.jsonc`.
+- **Impact:** Previews only. Check again after the Wrangler update.
+- **Also learned:** Cloudflare adds `X-Robots-Tag: noindex` to preview addresses by itself, so we do not need our own rule for that. Cloudflare did not comment the preview address on the pull request; it had to be read from the build log.
+
+## 2026-12-07: The first Cloudflare preview build failed
+
+- **What happened:** The first pull request built fine on Cloudflare, but the preview step (`npx wrangler preview`) failed with "Your Wrangler configuration is missing a `previews` block".
+- **Why:** `wrangler preview` only runs when `wrangler.jsonc` contains a `previews` block, even an empty one. `preview_urls: true` alone is not enough. We could not test this locally, because the command needs a Cloudflare login.
+- **Also learned:** The Cloudflare check on GitHub shows only pass or fail and a link. The build log is visible only in the Cloudflare dashboard.
+- **What we changed:** Added `"previews": {}` to `wrangler.jsonc`.
+
+## 2026-12-04: Cloudflare builds with a different npm than we use locally
+
+- **What happened:** While preparing the Cloudflare setup we found that Workers Builds uses npm 10.9.2 by default, while the project was created with npm 12.2.3. npm 10 does not know the `min-release-age` setting in `.npmrc`.
+- **Why:** On Cloudflare the npm version is independent of the Node version. Only the `packageManager` field in `package.json` changes it.
+- **What we changed:** Added `"packageManager": "npm@12.2.3"` so local, CI and Cloudflare builds use the same npm.
+
 ## 2026-12-04: First push failed although SSH login worked
 
 - **What happened:** `ssh -T git@github.com` succeeded, but `git push` failed with `Permission denied (publickey)`.
